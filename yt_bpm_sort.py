@@ -93,7 +93,10 @@ def get_ytmusic():
     from ytmusicapi import YTMusic
     try:
         ytm = YTMusic(YTM_AUTH)
-        ytm.get_library_playlists(limit=1)  # fails fast once the browser session is signed out
+        # A signed-out session either fails here or lists no playlists (and then can read
+        # playlists but not edit them); the user owns at least the one being sorted.
+        if not ytm.get_library_playlists(limit=1):
+            raise Exception("signed out: no library playlists")
         return ytm
     except Exception as e:
         print(f"YouTube Music login in {YTM_AUTH} no longer works ({e}); using the quota-billed API.")
@@ -1063,7 +1066,10 @@ def cmd_lyrics(args):
             w.writeheader()
             w.writerows(rows)
 
-    ytm = get_ytmusic() if todo else None
+    ytm = None
+    if todo:
+        from ytmusicapi import YTMusic
+        ytm = get_ytmusic() or YTMusic()  # reading lyrics needs no login
     for n, r in enumerate(todo, 1):
         linked, ytm_rates = None, None  # unknown without a YouTube Music login
         if ytm and r.get("video_id"):

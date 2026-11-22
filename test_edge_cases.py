@@ -13,10 +13,16 @@ class DeadYTM:
     def get_library_playlists(self, limit=None):
         raise Exception("401 Unauthorized")
 
-sys.modules["ytmusicapi"] = types.SimpleNamespace(YTMusic=DeadYTM)
+class SignedOutYTM(DeadYTM):  # a signed-out session lists nothing instead of failing
+    def get_library_playlists(self, limit=None):
+        return []
+
 real_exists = y.os.path.exists
 y.os.path.exists = lambda p: True
 try:
+    sys.modules["ytmusicapi"] = types.SimpleNamespace(YTMusic=DeadYTM)
+    assert y.get_ytmusic() is None
+    sys.modules["ytmusicapi"] = types.SimpleNamespace(YTMusic=SignedOutYTM)
     assert y.get_ytmusic() is None
 finally:
     y.os.path.exists = real_exists
