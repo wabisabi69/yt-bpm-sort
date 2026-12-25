@@ -3,4 +3,4 @@ google-auth-oauthlib
 requests
 librosa
 ytmusicapi
-yt-dlp
+yt-dlp[default]
